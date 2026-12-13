@@ -244,17 +244,20 @@ def summarize(records, paired):
     }
 
 
-def export_predictions(data, output, source, idf_corpus):
+def export_predictions(data, csv_path, branch, recency, idf_corpus=None):
     raw = load(data / 'train.csv.gz')
+    day0 = raw.filter(pl.col('day') == raw['day'].min())
+    if idf_corpus is None:
+        idf_corpus = day0_idf_corpus(day0)
     corpus = title_corpus(raw)
     train_source = prepare(raw, corpus).hstack(
-        lexical(raw, title_corpus(raw.filter(pl.col('day') == raw['day'].min())))
+        lexical(raw, title_corpus(day0))
     ).hstack(peer_title_similarity(raw, idf_corpus))
     _, train = build_train(train_source, int(train_source['day'].max()) + 1)
     test = load(data / 'test.csv.gz')
     valid = as_of(
         prepare(test, corpus).hstack(
-            lexical(test, title_corpus(raw.filter(pl.col('day') == raw['day'].min())))
+            lexical(test, title_corpus(day0))
         ).hstack(peer_title_similarity(test, idf_corpus)), train_source,
     ).sort(KEYS)
     features_train = select_features(train.drop(FEATURE), '23_lexical').hstack(train.select(FEATURE))
@@ -263,14 +266,12 @@ def export_predictions(data, output, source, idf_corpus):
         features_train, features_valid, tag='34b full-train export',
         model_number=1, total_models=1, prior_seconds=[],
     )
-    branch = EXPERIMENTS / '06-idcg' / 'submission-idcg.csv'
-    lexical_final = FEATURES_DIR / 'submission-history-recency.csv'
     # 20b and 06 are the standalone score branches used in the frozen formula.
     schema = {key: pl.String for key in KEYS}
     sample = pl.read_csv(data / 'sample_submission.csv', schema_overrides=schema).select(KEYS)
     test_keys = valid.select(KEYS)
     v06 = pl.read_csv(branch, schema_overrides=schema).sort(KEYS)
-    v20 = pl.read_csv(lexical_final, schema_overrides=schema).sort(KEYS)
+    v20 = pl.read_csv(recency, schema_overrides=schema).sort(KEYS)
     if (sample.n_unique() != sample.height or not test_keys.equals(sample.sort(KEYS))
             or not v06.select(KEYS).equals(sample.sort(KEYS))
             or not v20.select(KEYS).equals(sample.sort(KEYS))):
@@ -283,14 +284,7 @@ def export_predictions(data, output, source, idf_corpus):
     result = sample.with_row_index('original_order').sort(KEYS).with_columns(
         pl.Series('score', score)
     ).sort('original_order').select(KEYS + ['score'])
-    csv_path = output / 'submission-34.csv'
     result.write_csv(csv_path)
-    packed = output / 'submission-34-top10.txt'
-    import subprocess
-    subprocess.run(
-        [sys.executable, str(data / 'pack_submission.py'), str(csv_path),
-         '--candidates', str(data / 'test.csv.gz'), '--output', str(packed)], check=True,
-    )
 
 
 def main():
@@ -299,7 +293,16 @@ def main():
     parser.add_argument('--previous', type=Path, default=EXPERIMENTS / '03-pctr-blend')
     parser.add_argument('--controls', type=Path, default=EXPERIMENTS / POSITION_MATCH)
     parser.add_argument('--output', type=Path, default=EXPERIMENTS / '34-peer-title-similarity')
+    parser.add_argument('--export-only', action='store_true')
+    parser.add_argument('--idcg-csv', type=Path, default=EXPERIMENTS / '06-idcg' / 'submission-idcg.csv')
+    parser.add_argument('--recency-csv', type=Path, default=FEATURES_DIR / 'submission-history-recency.csv')
     args = parser.parse_args()
+    if args.export_only:
+        args.output.mkdir(parents=True, exist_ok=True)
+        export_predictions(
+            args.data, args.output / 'submission-34.csv', args.idcg_csv, args.recency_csv,
+        )
+        return
     if args.output.resolve() in (args.previous.resolve(), args.controls.resolve()):
         parser.error('Output directory must differ from controls and previous predictions')
     args.output.mkdir(parents=True, exist_ok=True)
@@ -438,7 +441,17 @@ def main():
             print(line, flush=True)
     summary = summarize(records, paired)
     if summary['accepted']:
-        export_predictions(args.data, args.output, source, idf_corpus)
+        import subprocess
+
+        csv_path = args.output / 'submission-34.csv'
+        export_predictions(
+            args.data, csv_path, args.idcg_csv, args.recency_csv, idf_corpus,
+        )
+        subprocess.run(
+            [sys.executable, str(args.data / 'pack_submission.py'), str(csv_path),
+             '--candidates', str(args.data / 'test.csv.gz'),
+             '--output', str(args.output / 'submission-34-top10.txt')], check=True,
+        )
     (args.output / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
     print(json.dumps(summary), flush=True)
     sys.stdout = original_stdout

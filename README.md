@@ -16,21 +16,20 @@
 
 На локальных сплитах основной показатель усредняется по дням 2–4. Дополнительно сравниваются качество на выдачах с контактом и NDCG@10 дня 4 при обучении только на дне 0. Прирост #37 над #34 составил +0.00050523 локально и +0.00095010 на Stepik. Локальный 95% парный bootstrap-интервал [−0.00038220; +0.00138985] включает ноль. Сравнение на Stepik относится к трём отправленным вариантам.
 
-## Начать работу
+## Воспроизвести отправку на Stepik
 
-Из корня проекта создайте окружение на Python 3.13 и установите зависимости. Положите файлы соревнования в `DS Bootcamp Classic ML + LLM 27w1/`. Для первого локального прогона достаточно `train.csv.gz`.
+Из корня проекта создайте окружение на Python 3.13.9. Положите `train.csv.gz`, `test.csv.gz` и `sample_submission.csv` из архива соревнования в один каталог.
 
 ```bash
 python3.13 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-mkdir -p experiments
-python -m ranking.improvements \
-  --train 'DS Bootcamp Classic ML + LLM 27w1/train.csv.gz' \
-  --results experiments/reproduced-results.jsonl
+python -m pip install -r requirements-reproduce.txt
+python -m ranking.reproduce_submission \
+  --data 'DS Bootcamp Classic ML + LLM 27w1' \
+  --output experiments/reproduced-37
 ```
 
-Команда воспроизводит ранний ансамбль #02. Для финальной модели #37 нужны предыдущие контрольные прогнозы. Порядок подготовки, параметры и команда упаковки описаны в [руководстве по запуску](docs/reproduce.md).
+Команда обучает финальный ансамбль из исходных данных, сохраняет `experiments/reproduced-37/submission-37-top10.txt` и сверяет его SHA-256 с отправленным файлом. Для истории экспериментов, локальной валидации и проверок используйте [руководство по запуску](docs/reproduce.md).
 
 ## Структура
 
