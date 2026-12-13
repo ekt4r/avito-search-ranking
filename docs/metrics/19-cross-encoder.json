@@ -1,0 +1,1 @@
+{"pctr": {"ndcg": 0.2635636164993221, "contact_ndcg": 0.31543994672232345}, "shortlist_tabular": {"ndcg": 0.2935854422909635, "contact_ndcg": 0.3407818901058644}, "shortlist_joint": {"ndcg": 0.29703618443881885, "contact_ndcg": 0.33753548377696685}, "top20_oracle": {"ndcg": 0.738789302778696, "contact_ndcg": 0.7360798151176376}}

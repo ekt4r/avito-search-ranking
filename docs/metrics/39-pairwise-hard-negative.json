@@ -1,0 +1,62 @@
+{
+  "mean_days_2_4": {
+    "archived_37": {
+      "ndcg": 0.3021523853641255,
+      "contact_ndcg": 0.3750023526811967,
+      "contact_hit10": 0.6153287518458951
+    },
+    "uniform": {
+      "ndcg": 0.30206559195851895,
+      "contact_ndcg": 0.3755202513480662,
+      "contact_hit10": 0.6178981173307522
+    },
+    "hard": {
+      "ndcg": 0.3022331360747727,
+      "contact_ndcg": 0.37547204469546447,
+      "contact_hit10": 0.6143393984695422
+    }
+  },
+  "gap_day_4": {
+    "archived_37": {
+      "ndcg": 0.29708671145690374,
+      "contact_ndcg": 0.3430921276139216,
+      "contact_hit10": 0.5765124555160143,
+      "ci95": [
+        -0.0015045582576328487,
+        0.0019387167428991684
+      ]
+    },
+    "uniform": {
+      "ndcg": 0.29715125002211584,
+      "contact_ndcg": 0.3420069054859826,
+      "contact_hit10": 0.5729537366548043,
+      "ci95": [
+        -0.001530841000508124,
+        0.0019758025149936432
+      ]
+    },
+    "hard": {
+      "ndcg": 0.2967046500638061,
+      "contact_ndcg": 0.3398294523487062,
+      "contact_hit10": 0.5622775800711743,
+      "ci95": [
+        -0.001929536077961018,
+        0.001481558107172655
+      ]
+    }
+  },
+  "gates_vs_archived_37": {
+    "mean_ndcg_above_archived_37": true,
+    "mean_contact_ndcg_at_least_archived_37": true,
+    "gap3_ndcg_at_least_archived_37": false
+  },
+  "accepted_vs_archived_37": false,
+  "paired_ci95_hard_vs_uniform_regular": [
+    -0.0006028140901604218,
+    0.0009101575943126004
+  ],
+  "paired_ci95_contact_hard_vs_uniform_regular": [
+    -0.0028429348992087522,
+    0.002723677223948554
+  ]
+}

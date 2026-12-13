@@ -1,0 +1,39 @@
+{
+  "mean_days_2_4": {
+    "ndcg": 0.3010414943404847,
+    "contact_ndcg": 0.37463411346055375,
+    "contact_hit10": 0.6022474460769134
+  },
+  "gap_day_4": {
+    "ndcg": 0.29875850172500557,
+    "contact_ndcg": 0.3450801042254159,
+    "contact_hit10": 0.5622775800711743,
+    "ci95": [
+      0.0020324791545096176,
+      0.0078074822493837195
+    ]
+  },
+  "paired_ci95_final_vs_34_regular": [
+    -0.0015069530683039524,
+    0.00038730422964174355
+  ],
+  "paired_ci95_final_vs_34_contact_regular": [
+    -0.0026935631222016884,
+    0.005915825389848668
+  ],
+  "paired_ci95_branch_b_minus_34_regular": [
+    -0.0018781631207298404,
+    0.0014836362591334304
+  ],
+  "gates_vs_34": {
+    "mean_ndcg_above_34": false,
+    "contact_ndcg_at_least_34": true,
+    "gap_ndcg_at_least_34": true
+  },
+  "accepted_vs_34": false,
+  "legacy_gates_vs_26_20b": {
+    "mean_ndcg_above_26": false,
+    "contact_ndcg_at_least_20b": true,
+    "gap_ndcg_at_least_20b": true
+  }
+}

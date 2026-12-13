@@ -1,0 +1,17 @@
+# OS, editors, and Python cache
+.DS_Store
+**/.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Competition dataset and downloaded archive
+/DS Bootcamp Classic ML + LLM 27w1.zip
+/DS Bootcamp Classic ML + LLM 27w1/*
+!/DS Bootcamp Classic ML + LLM 27w1/README.md
+!/DS Bootcamp Classic ML + LLM 27w1/pack_submission.py
+
+# Local predictions, logs, caches and checkpoints
+/experiments/
